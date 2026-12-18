@@ -1,0 +1,339 @@
+{
+  "info": {
+    "name": "electro-shop-app API (ЛР13)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "GET api-docs/ - страница Swagger UI",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Код ответа 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Это страница Swagger UI\", function () { pm.expect(pm.response.text()).to.include('Swagger UI'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api-docs/",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api-docs"
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET api-docs.json - спецификация OpenAPI",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Код ответа 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Версия openapi 3.0.0\", function () { var j = pm.response.json(); pm.expect(j.openapi).to.eql('3.0.0'); });",
+              "pm.test(\"Описаны сервер и название\", function () { var j = pm.response.json(); pm.expect(j.info.title).to.be.a('string').and.not.empty; pm.expect(j.servers.length).to.be.above(0); });",
+              "pm.test(\"Описаны схемы всех сущностей\", function () { var j = pm.response.json(); ['Category','Product','Customer','Order','OrderItem','Payment'].forEach(function(n){ pm.expect(j.components.schemas).to.have.property(n); }); });",
+              "pm.test(\"Описаны пути категорий, товаров, клиентов, заказов, позиций и оплат\", function () { var j = pm.response.json(); ['/api/categories','/api/products','/api/customers','/api/orders','/api/orderitems','/api/payments'].forEach(function(n){ pm.expect(j.paths).to.have.property(n); }); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api-docs.json",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api-docs.json"
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET Products/page - страница 1, размер 3",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Код ответа 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"3 записи на странице\", function () { var j = pm.response.json(); pm.expect(j.items.length).to.eql(3); });",
+              "pm.test(\"Всего 7 записей, 3 страницы\", function () { var j = pm.response.json(); pm.expect(j.totalItems).to.eql(7); pm.expect(j.totalPages).to.eql(3); pm.expect(j.currentPage).to.eql(1); });",
+              "pm.test(\"Порядок по id: 1, 2, 3\", function () { var j = pm.response.json(); pm.expect(j.items.map(function(x){return x.id;})).to.eql([1,2,3]); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/products/page?page=1&size=3",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "products",
+            "page"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "size",
+              "value": "3"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET Products/page - страница 3, размер 3 (последняя)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Код ответа 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Одна запись с id 7\", function () { var j = pm.response.json(); pm.expect(j.items.map(function(x){return x.id;})).to.eql([7]); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/products/page?page=3&size=3",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "products",
+            "page"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "3"
+            },
+            {
+              "key": "size",
+              "value": "3"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET Products/page - страница за пределами",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Код ответа 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Пустая страница\", function () { var j = pm.response.json(); pm.expect(j.items.length).to.eql(0); pm.expect(j.totalItems).to.eql(7); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/products/page?page=4&size=3",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "products",
+            "page"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "4"
+            },
+            {
+              "key": "size",
+              "value": "3"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET Products/page - значения по умолчанию",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Код ответа 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Все 7 записей, страница 1\", function () { var j = pm.response.json(); pm.expect(j.items.length).to.eql(7); pm.expect(j.currentPage).to.eql(1); pm.expect(j.totalPages).to.eql(1); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/products/page",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "products",
+            "page"
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET Products/page - фильтр по названию",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Код ответа 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"2 записи\", function () { var j = pm.response.json(); pm.expect(j.totalItems).to.eql(2); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/products/page?page=1&size=5&name=ноутбук",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "products",
+            "page"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "size",
+              "value": "5"
+            },
+            {
+              "key": "name",
+              "value": "ноутбук"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET Products/page - некорректный размер",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Код ответа 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/products/page?size=abc",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "products",
+            "page"
+          ],
+          "query": [
+            {
+              "key": "size",
+              "value": "abc"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET Products/page - нулевая страница",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Код ответа 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/products/page?page=0",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "products",
+            "page"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "0"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:6868"
+    }
+  ]
+}
