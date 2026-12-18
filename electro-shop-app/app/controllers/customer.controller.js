@@ -2,6 +2,7 @@ const db = require("../models");
 const Customer = db.customers;
 const Op = db.Sequelize.Op;
 const sendError = require("../utils/error.js");
+const QueryTypes = db.Sequelize.QueryTypes;
 
 // Создать и сохранить клиента
 exports.create = (req, res) => {
@@ -76,4 +77,30 @@ exports.deleteAll = (req, res) => {
       res.send({ message: `Удалено записей: ${nums}.` });
     })
     .catch((err) => sendError(err, res, "Ошибка при удалении записей."));
+};
+
+// Получить заказы клиента (новые – первыми)
+exports.getOrders = (req, res) => {
+  const id = parseInt(req.params.id, 10);
+  if (Number.isNaN(id)) {
+    res.status(400).send({ message: "Идентификатор клиента должен быть целым числом." });
+    return;
+  }
+
+  Customer.findByPk(id)
+    .then((customer) => {
+      if (!customer) {
+        res.status(404).send({ message: `Клиент (id=${id}) не найден.` });
+        return;
+      }
+      return db.sequelize
+        .query("SELECT o.* FROM orders o WHERE o.customer_id = ? ORDER BY o.order_date DESC", {
+          replacements: [id],
+          type: QueryTypes.SELECT,
+          model: db.orders,
+          mapToModel: true
+        })
+        .then((orders) => res.send(orders));
+    })
+    .catch((err) => sendError(err, res, "Ошибка при выполнении запроса."));
 };

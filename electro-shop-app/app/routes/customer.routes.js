@@ -9,6 +9,9 @@ module.exports = (app) => {
   // Получить все записи
   router.get("/", customers.findAll);
 
+  // Получить заказы клиента
+  router.get("/:id/orders", customers.getOrders);
+
   // Получить одну запись по идентификатору
   router.get("/:id", customers.findOne);
 
