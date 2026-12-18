@@ -32,6 +32,11 @@ app.get("/", (req, res) => {
 });
 
 require("./app/routes/category.routes")(app);
+require("./app/routes/product.routes")(app);
+require("./app/routes/customer.routes")(app);
+require("./app/routes/order.routes")(app);
+require("./app/routes/order-item.routes")(app);
+require("./app/routes/payment.routes")(app);
 
 // set port, listen for requests
 const PORT = process.env.NODE_DOCKER_PORT || 8080;
