@@ -9,6 +9,9 @@ module.exports = (app) => {
   // Получить все записи
   router.get("/", categories.findAll);
 
+  // Получить товары категории и её подкатегорий
+  router.get("/:id/products", categories.getProducts);
+
   // Получить одну запись по идентификатору
   router.get("/:id", categories.findOne);
 

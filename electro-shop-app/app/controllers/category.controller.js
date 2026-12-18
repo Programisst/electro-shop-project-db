@@ -2,6 +2,7 @@ const db = require("../models");
 const Category = db.categories;
 const Op = db.Sequelize.Op;
 const sendError = require("../utils/error.js");
+const QueryTypes = db.Sequelize.QueryTypes;
 
 // Создать и сохранить категорию
 exports.create = (req, res) => {
@@ -75,4 +76,41 @@ exports.deleteAll = (req, res) => {
       res.send({ message: `Удалено записей: ${nums}.` });
     })
     .catch((err) => sendError(err, res, "Ошибка при удалении записей."));
+};
+
+// Получить товары категории вместе с товарами всех её подкатегорий
+exports.getProducts = (req, res) => {
+  const id = parseInt(req.params.id, 10);
+  if (Number.isNaN(id)) {
+    res.status(400).send({ message: "Идентификатор категории должен быть целым числом." });
+    return;
+  }
+
+  Category.findByPk(id)
+    .then((category) => {
+      if (!category) {
+        res.status(404).send({ message: `Категория (id=${id}) не найдена.` });
+        return;
+      }
+      // Рекурсивный запрос: дерево подкатегорий и товары из него
+      return db.sequelize
+        .query(
+          `WITH RECURSIVE tree AS (
+             SELECT id FROM categories WHERE id = :id
+             UNION ALL
+             SELECT c.id FROM categories c JOIN tree t ON c.parent_category_id = t.id
+           )
+           SELECT p.* FROM products p
+           WHERE p.category_id IN (SELECT id FROM tree)
+           ORDER BY p.id`,
+          {
+            replacements: { id: id },
+            type: QueryTypes.SELECT,
+            model: db.products,
+            mapToModel: true
+          }
+        )
+        .then((products) => res.send(products));
+    })
+    .catch((err) => sendError(err, res, "Ошибка при выполнении запроса."));
 };
