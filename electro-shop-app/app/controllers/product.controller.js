@@ -103,3 +103,29 @@ exports.getCategoryName = (req, res) => {
     })
     .catch((err) => sendError(err, res, "Ошибка при выполнении запроса."));
 };
+
+// Получить всю запись категории товара с заданным идентификатором
+exports.getCategory = (req, res) => {
+  const id = parseInt(req.params.id, 10);
+  if (Number.isNaN(id)) {
+    res.status(400).send({ message: "Идентификатор товара должен быть целым числом." });
+    return;
+  }
+
+  // Параметр замещения :id; результат – объект модели Category
+  db.sequelize
+    .query(
+      "SELECT c.* FROM categories c LEFT JOIN products p ON c.id = p.category_id WHERE p.id = :id",
+      {
+        replacements: { id: id },
+        type: QueryTypes.SELECT,
+        model: db.categories,
+        mapToModel: true
+      }
+    )
+    .then((result) => {
+      if (result.length > 0) res.send(result[0]);
+      else res.status(404).send({ message: `Товар (id=${id}) не найден.` });
+    })
+    .catch((err) => sendError(err, res, "Ошибка при выполнении запроса."));
+};
