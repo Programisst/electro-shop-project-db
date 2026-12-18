@@ -6,5 +6,20 @@ module.exports = (app) => {
   // Создать новую запись
   router.post("/", categories.create);
 
+  // Получить все записи
+  router.get("/", categories.findAll);
+
+  // Получить одну запись по идентификатору
+  router.get("/:id", categories.findOne);
+
+  // Изменить запись по идентификатору
+  router.put("/:id", categories.update);
+
+  // Удалить запись по идентификатору
+  router.delete("/:id", categories.delete);
+
+  // Удалить все записи
+  router.delete("/", categories.deleteAll);
+
   app.use("/api/categories", router);
 };
