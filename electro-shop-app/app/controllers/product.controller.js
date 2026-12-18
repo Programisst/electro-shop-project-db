@@ -180,3 +180,31 @@ exports.getPopular = (req, res) => {
     )
     .catch((err) => sendError(err, res, "Ошибка при выполнении запроса."));
 };
+
+// Получить товары постранично (?page=номер страницы с 1&size=размер страницы)
+exports.findAllPaged = (req, res) => {
+  const page = req.query.page === undefined ? 1 : Number(req.query.page);
+  const size = req.query.size === undefined ? 10 : Number(req.query.size);
+  if (!Number.isInteger(page) || page < 1 || !Number.isInteger(size) || size < 1 || size > 100) {
+    res.status(400).send({ message: "page – целое число от 1, size – целое число от 1 до 100." });
+    return;
+  }
+  const name = req.query.name;
+  const condition = name ? { name: { [Op.iLike]: `%${name}%` } } : null;
+
+  Product.findAndCountAll({
+    where: condition,
+    limit: size,
+    offset: (page - 1) * size,
+    order: [["id", "ASC"]]
+  })
+    .then(({ count, rows }) => {
+      res.send({
+        totalItems: count,
+        items: rows,
+        totalPages: Math.ceil(count / size),
+        currentPage: page
+      });
+    })
+    .catch((err) => sendError(err, res, "Ошибка при получении записей."));
+};
