@@ -40,6 +40,7 @@
  *           description: "Описание"
  *           maxLength: 256
  *           nullable: true
+ *           example: "Ноутбук 15,6 дюйма, 8 ГБ ОЗУ, SSD 512 ГБ"
  *         categoryId:
  *           type: "integer"
  *           description: "Идентификатор категории"
@@ -94,6 +95,7 @@
  *           description: "Описание"
  *           maxLength: 256
  *           nullable: true
+ *           example: "Ноутбук 15,6 дюйма, 8 ГБ ОЗУ, SSD 512 ГБ"
  *         categoryId:
  *           type: "integer"
  *           description: "Идентификатор категории"
@@ -133,6 +135,7 @@
  *           description: "Описание"
  *           maxLength: 256
  *           nullable: true
+ *           example: "Ноутбук 15,6 дюйма, 8 ГБ ОЗУ, SSD 512 ГБ"
  *         categoryId:
  *           type: "integer"
  *           description: "Идентификатор категории"
