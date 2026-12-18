@@ -2,6 +2,7 @@ const db = require("../models");
 const Product = db.products;
 const Op = db.Sequelize.Op;
 const sendError = require("../utils/error.js");
+const QueryTypes = db.Sequelize.QueryTypes;
 
 // Создать и сохранить товар
 exports.create = (req, res) => {
@@ -79,4 +80,26 @@ exports.deleteAll = (req, res) => {
       res.send({ message: `Удалено записей: ${nums}.` });
     })
     .catch((err) => sendError(err, res, "Ошибка при удалении записей."));
+};
+
+// Получить название категории товара с заданным идентификатором
+exports.getCategoryName = (req, res) => {
+  const id = parseInt(req.params.id, 10);
+  if (Number.isNaN(id)) {
+    res.status(400).send({ message: "Идентификатор товара должен быть целым числом." });
+    return;
+  }
+
+  // Подстановка значения в строку запроса через ${}
+  db.sequelize
+    .query(
+      `SELECT c.name FROM categories c LEFT JOIN products p ON c.id = p.category_id WHERE p.id = ${id}`,
+      { type: QueryTypes.SELECT }
+    )
+    .then((result) => {
+      // query возвращает массив объектов, нужен первый элемент
+      if (result.length > 0) res.send(result[0]);
+      else res.status(404).send({ message: `Товар (id=${id}) не найден.` });
+    })
+    .catch((err) => sendError(err, res, "Ошибка при выполнении запроса."));
 };
