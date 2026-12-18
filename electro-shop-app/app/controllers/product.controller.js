@@ -129,3 +129,54 @@ exports.getCategory = (req, res) => {
     })
     .catch((err) => sendError(err, res, "Ошибка при выполнении запроса."));
 };
+
+// Поиск товаров по диапазону цены и производителю (все параметры необязательны)
+exports.search = (req, res) => {
+  const minPrice = req.query.minPrice === undefined ? null : Number(req.query.minPrice);
+  const maxPrice = req.query.maxPrice === undefined ? null : Number(req.query.maxPrice);
+  const manufacturer = req.query.manufacturer === undefined ? null : req.query.manufacturer;
+  if (Number.isNaN(minPrice) || Number.isNaN(maxPrice)) {
+    res.status(400).send({ message: "Цена должна быть числом." });
+    return;
+  }
+
+  db.sequelize
+    .query(
+      `SELECT * FROM products
+       WHERE (:minPrice IS NULL OR price >= :minPrice)
+         AND (:maxPrice IS NULL OR price <= :maxPrice)
+         AND (:manufacturer IS NULL OR manufacturer ILIKE '%' || :manufacturer || '%')
+       ORDER BY id`,
+      {
+        replacements: { minPrice: minPrice, maxPrice: maxPrice, manufacturer: manufacturer },
+        type: QueryTypes.SELECT,
+        model: db.products,
+        mapToModel: true
+      }
+    )
+    .then((products) => res.send(products))
+    .catch((err) => sendError(err, res, "Ошибка при выполнении запроса."));
+};
+
+// Самые продаваемые товары (по количеству в позициях заказов)
+exports.getPopular = (req, res) => {
+  const limit = req.query.limit === undefined ? 5 : parseInt(req.query.limit, 10);
+  if (Number.isNaN(limit) || limit < 1) {
+    res.status(400).send({ message: "Параметр limit должен быть положительным целым числом." });
+    return;
+  }
+
+  db.sequelize
+    .query(
+      `SELECT p.id, p.name, SUM(oi.quantity)::int AS total_sold
+       FROM products p JOIN order_items oi ON oi.product_id = p.id
+       GROUP BY p.id, p.name
+       ORDER BY total_sold DESC, p.id
+       LIMIT :limit`,
+      { replacements: { limit: limit }, type: QueryTypes.SELECT }
+    )
+    .then((rows) =>
+      res.send(rows.map((r) => ({ id: r.id, name: r.name, totalSold: r.total_sold })))
+    )
+    .catch((err) => sendError(err, res, "Ошибка при выполнении запроса."));
+};

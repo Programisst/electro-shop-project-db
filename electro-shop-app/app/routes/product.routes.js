@@ -9,6 +9,10 @@ module.exports = (app) => {
   // Получить все записи
   router.get("/", products.findAll);
 
+  // Поиск товаров и самые продаваемые товары (до маршрутов с параметром :id)
+  router.get("/search", products.search);
+  router.get("/popular", products.getPopular);
+
   // Получить название категории товара
   router.get("/:id/categoryname", products.getCategoryName);
 
