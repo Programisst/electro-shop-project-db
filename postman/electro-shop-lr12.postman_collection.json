@@ -1,0 +1,632 @@
+{
+  "info": {
+    "name": "electro-shop-app API (ЛР12)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "GET Products/:id/categoryname - название категории товара 1",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Код ответа 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Название – Смартфоны\", function () { var j = pm.response.json(); pm.expect(j.name).to.eql('Смартфоны'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/products/1/categoryname",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "products",
+            "1",
+            "categoryname"
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET Products/:id/categoryname - название категории товара 3",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Код ответа 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Название – Ноутбуки\", function () { var j = pm.response.json(); pm.expect(j.name).to.eql('Ноутбуки'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/products/3/categoryname",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "products",
+            "3",
+            "categoryname"
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET Products/:id/categoryname - несуществующий товар",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Код ответа 404\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/products/999/categoryname",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "products",
+            "999",
+            "categoryname"
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET Products/:id/categoryname - некорректный идентификатор",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Код ответа 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/products/abc/categoryname",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "products",
+            "abc",
+            "categoryname"
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET Products/:id/category - вся запись категории товара 2",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Код ответа 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Объект модели: id 3, Ноутбуки, родитель 2\", function () { var j = pm.response.json(); pm.expect(j.id).to.eql(3); pm.expect(j.name).to.eql('Ноутбуки'); pm.expect(j.parentCategoryId).to.eql(2); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/products/2/category",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "products",
+            "2",
+            "category"
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET Categories/:id/products - товары категории Компьютеры (с подкатегориями)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Код ответа 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Товары 2, 3, 4, 5\", function () { var j = pm.response.json(); pm.expect(j.map(function(x){return x.id;})).to.eql([2,3,4,5]); });",
+              "pm.test(\"Поля в camelCase\", function () { var j = pm.response.json(); pm.expect(j[0]).to.have.property('categoryId'); pm.expect(j[0]).to.have.property('stockQty'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/categories/2/products",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "categories",
+            "2",
+            "products"
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET Categories/:id/products - товары категории Смартфоны",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Код ответа 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Один товар с id 1\", function () { var j = pm.response.json(); pm.expect(j.map(function(x){return x.id;})).to.eql([1]); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/categories/1/products",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "categories",
+            "1",
+            "products"
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET Categories/:id/products - несуществующая категория",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Код ответа 404\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/categories/999/products",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "categories",
+            "999",
+            "products"
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET Products/search - цена от 30000 до 60000",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Код ответа 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Товары 1, 2, 3, 5\", function () { var j = pm.response.json(); pm.expect(j.map(function(x){return x.id;})).to.eql([1,2,3,5]); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/products/search?minPrice=30000&maxPrice=60000",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "products",
+            "search"
+          ],
+          "query": [
+            {
+              "key": "minPrice",
+              "value": "30000"
+            },
+            {
+              "key": "maxPrice",
+              "value": "60000"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET Products/search - производитель samsung",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Код ответа 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Товары 1 и 6\", function () { var j = pm.response.json(); pm.expect(j.map(function(x){return x.id;})).to.eql([1,6]); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/products/search?manufacturer=samsung",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "products",
+            "search"
+          ],
+          "query": [
+            {
+              "key": "manufacturer",
+              "value": "samsung"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET Products/search - Samsung дешевле 5000",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Код ответа 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Один товар с id 6\", function () { var j = pm.response.json(); pm.expect(j.map(function(x){return x.id;})).to.eql([6]); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/products/search?manufacturer=Samsung&maxPrice=5000",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "products",
+            "search"
+          ],
+          "query": [
+            {
+              "key": "manufacturer",
+              "value": "Samsung"
+            },
+            {
+              "key": "maxPrice",
+              "value": "5000"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET Products/search - некорректная цена",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Код ответа 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/products/search?minPrice=abc",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "products",
+            "search"
+          ],
+          "query": [
+            {
+              "key": "minPrice",
+              "value": "abc"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET Products/popular - три самых продаваемых товара",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Код ответа 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Товары 6, 1, 2\", function () { var j = pm.response.json(); pm.expect(j.map(function(x){return x.id;})).to.eql([6,1,2]); });",
+              "pm.test(\"У первого продано 3 шт.\", function () { var j = pm.response.json(); pm.expect(j[0].totalSold).to.eql(3); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/products/popular?limit=3",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "products",
+            "popular"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "3"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET Customers/:id/orders - заказы клиента 1",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Код ответа 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Один заказ клиента 1\", function () { var j = pm.response.json(); pm.expect(j.length).to.eql(1); pm.expect(j[0].customerId).to.eql(1); pm.expect(j[0].status).to.eql('оплачен'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/customers/1/orders",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "customers",
+            "1",
+            "orders"
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET Customers/:id/orders - несуществующий клиент",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Код ответа 404\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/customers/999/orders",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "customers",
+            "999",
+            "orders"
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET Orders/:id/total - сумма заказа 1",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Код ответа 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Сумма 35960, 2 позиции\", function () { var j = pm.response.json(); pm.expect(j.total).to.eql(35960); pm.expect(j.positions).to.eql(2); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/orders/1/total",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "orders",
+            "1",
+            "total"
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET Orders/:id/total - сумма заказа 3",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Код ответа 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Сумма 62990, 1 позиция\", function () { var j = pm.response.json(); pm.expect(j.total).to.eql(62990); pm.expect(j.positions).to.eql(1); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/orders/3/total",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "orders",
+            "3",
+            "total"
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET Orders/:id/items - позиции заказа 1 с названиями товаров",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Код ответа 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Две позиции с названиями\", function () { var j = pm.response.json(); pm.expect(j.length).to.eql(2); pm.expect(j[0].productName).to.eql('Смартфон Samsung Galaxy A55'); pm.expect(j[1].amount).to.eql(2970); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/orders/1/items",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "orders",
+            "1",
+            "items"
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET Orders/:id/items - несуществующий заказ",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Код ответа 404\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/orders/999/items",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "orders",
+            "999",
+            "items"
+          ]
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:6868"
+    }
+  ]
+}
