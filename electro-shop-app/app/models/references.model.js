@@ -45,4 +45,13 @@ module.exports = (db) => {
   db.orderItems.belongsTo(db.products, {
     foreignKey: { name: "productId", allowNull: false }
   });
+
+  // E4 - E6 (R6): заказ оплачивается
+  db.orders.hasMany(db.payments, {
+    foreignKey: { name: "orderId", allowNull: false },
+    onDelete: "RESTRICT"
+  });
+  db.payments.belongsTo(db.orders, {
+    foreignKey: { name: "orderId", allowNull: false }
+  });
 };

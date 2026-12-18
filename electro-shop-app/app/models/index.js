@@ -26,6 +26,7 @@ db.products = require("./product.model.js")(sequelize, Sequelize);
 db.customers = require("./customer.model.js")(sequelize, Sequelize);
 db.orders = require("./order.model.js")(sequelize, Sequelize);
 db.orderItems = require("./order-item.model.js")(sequelize, Sequelize);
+db.payments = require("./payment.model.js")(sequelize, Sequelize);
 
 require("./references.model.js")(db);
 
