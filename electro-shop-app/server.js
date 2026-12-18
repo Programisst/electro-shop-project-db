@@ -2,6 +2,8 @@ require("dotenv").config();
 const express = require("express");
 const bodyParser = require("body-parser");
 const cors = require("cors");
+const swaggerJsdoc = require("swagger-jsdoc");
+const swaggerUi = require("swagger-ui-express");
 
 const app = express();
 
@@ -25,6 +27,43 @@ app.use(express.json());
 
 // parse requests of content-type - application/x-www-form-urlencoded
 app.use(express.urlencoded({ extended: true }));
+
+// Конфигурация Swagger (спецификация OpenAPI 3.0)
+const swaggerOptions = {
+  definition: {
+    openapi: "3.0.0",
+    info: {
+      title: "Electro Shop API",
+      version: "1.0.0",
+      description: "API интернет-магазина электроники: категории, товары, клиенты, заказы, позиции заказов и оплаты"
+    },
+    servers: [
+      {
+        url: "http://localhost:6868",
+        description: "Локальный сервер (порт 6868 хоста, 8080 в контейнере)"
+      }
+    ],
+    components: {
+      schemas: {
+        Message: {
+          type: "object",
+          properties: {
+            message: { type: "string", example: "Запись (id=1) не найдена." }
+          }
+        }
+      }
+    }
+  },
+  // файлы с описанием API
+  apis: ["./app/routes/*.js"]
+};
+const swaggerSpec = swaggerJsdoc(swaggerOptions);
+
+// интерактивная документация и спецификация в формате JSON
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+app.get("/api-docs.json", (req, res) => {
+  res.json(swaggerSpec);
+});
 
 // simple route
 app.get("/", (req, res) => {
