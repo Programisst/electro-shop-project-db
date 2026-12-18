@@ -8,6 +8,10 @@ const sequelize = new Sequelize(dbConfig.DB, dbConfig.USER, dbConfig.PASSWORD
   port: dbConfig.port,
   operatorsAliases: false,
 
+  define: {
+    underscored: true
+  },
+
   pool: {
     max: dbConfig.pool.max,
     min: dbConfig.pool.min,
