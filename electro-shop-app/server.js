@@ -31,6 +31,8 @@ app.get("/", (req, res) => {
   res.json({ message: "Welcome to electro-shop-app application." });
 });
 
+require("./app/routes/category.routes")(app);
+
 // set port, listen for requests
 const PORT = process.env.NODE_DOCKER_PORT || 8080;
 app.listen(PORT, () => {
