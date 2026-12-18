@@ -23,6 +23,7 @@ db.sequelize = sequelize;
 
 db.categories = require("./category.model.js")(sequelize, Sequelize);
 db.products = require("./product.model.js")(sequelize, Sequelize);
+db.customers = require("./customer.model.js")(sequelize, Sequelize);
 
 require("./references.model.js")(db);
 
